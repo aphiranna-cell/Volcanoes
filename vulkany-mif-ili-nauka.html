@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Миф или Наука? — Камчатские вулканы</title>
+<style>
+  :root {
+    --bg-dark: #131c2e;
+    --bg-card: #1e2a44;
+    --accent-orange: #e85d22;
+    --accent-gold: #f59e0b;
+    --accent-blue: #0284c7;
+    --text-light: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, #1f2d4d 0%, #0f1624 100%);
+    color: var(--text-light);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+
+  header {
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(232, 93, 34, 0.2);
+    border: 1px solid rgba(232, 93, 34, 0.5);
+    color: #ff9c70;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    background: linear-gradient(90deg, #ffffff, #cbd5e1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    max-width: 440px;
+    margin: 10px 0 14px;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 10%;
+    background: linear-gradient(90deg, var(--accent-orange), var(--accent-gold));
+    border-radius: 10px;
+    transition: width 0.35s ease;
+  }
+
+  /* 3D Card Container */
+  .scene {
+    width: 100%;
+    max-width: 440px;
+    height: 410px;
+    perspective: 1100px;
+    margin: auto 0;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transition: transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transform-style: preserve-3d;
+    cursor: pointer;
+  }
+
+  .card.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 22px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  /* Front Face (Question) */
+  .card-front {
+    background: linear-gradient(155deg, #253659 0%, #172238 100%);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .q-num {
+    background: var(--accent-orange);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 12px;
+  }
+
+  .q-icon {
+    font-size: 28px;
+  }
+
+  .q-text {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    color: #ffffff;
+    margin: auto 0;
+    padding: 10px 4px;
+  }
+
+  .tap-hint {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.12);
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px dashed rgba(251, 191, 36, 0.4);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+  }
+
+  /* Back Face (Answer) */
+  .card-back {
+    background: #ffffff;
+    color: #1e293b;
+    transform: rotateY(180deg);
+    padding: 18px;
+    overflow-y: auto;
+  }
+
+  .ans-box {
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+  }
+
+  .ans-myth {
+    background: #fff7ed;
+    border-left: 5px solid #ea580c;
+  }
+
+  .ans-science {
+    background: #f0f9ff;
+    border-left: 5px solid #0284c7;
+    margin-bottom: 6px;
+  }
+
+  .ans-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ans-myth .ans-title { color: #c2410c; }
+  .ans-science .ans-title { color: #0369a1; }
+
+  .ans-body {
+    font-size: 15px;
+    line-height: 1.4;
+    color: #1e293b;
+  }
+
+  .flip-back-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  /* Controls */
+  .controls {
+    width: 100%;
+    max-width: 440px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-prev {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+  }
+
+  .btn-prev:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, #e85d22, #f59e0b);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(232, 93, 34, 0.35);
+  }
+
+  /* Final Screen */
+  .final-screen {
+    display: none;
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(155deg, #253659 0%, #172238 100%);
+    border-radius: 22px;
+    padding: 28px 22px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    margin: auto 0;
+  }
+
+  .final-emoji {
+    font-size: 54px;
+    margin-bottom: 12px;
+  }
+
+  .final-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .final-desc {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    margin-bottom: 22px;
+  }
+
+  .btn-restart {
+    width: 100%;
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #fff;
+  }
+
+  footer {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">Интерактив к стенду</div>
+    <h1>Миф или Наука?</h1>
+    <div class="subtitle">Камчатские вулканы в легендах и реальности</div>
+  </header>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-info">
+      <span id="counterText">Вопрос 1 из 10</span>
+      <span id="percentText">10%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="scene" id="cardScene">
+    <div class="card" id="flashcard">
+      <!-- Front -->
+      <div class="card-face card-front">
+        <div class="card-top">
+          <span class="q-num" id="qNum">ВОПРОС № 1</span>
+          <span class="q-icon" id="qIcon">🌋</span>
+        </div>
+        <div class="q-text" id="qText">
+          Почему над вершиной вулкана поднимается дым и пахнет серой?
+        </div>
+        <div class="tap-hint">👆 Нажми на карточку, чтобы узнать ответ</div>
+      </div>
+
+      <!-- Back -->
+      <div class="card-face card-back">
+        <div class="ans-box ans-myth">
+          <div class="ans-title">🔥 Миф (Фольклор)</div>
+          <div class="ans-body" id="mythText"></div>
+        </div>
+        <div class="ans-box ans-science">
+          <div class="ans-title">🔬 Наука (Вулканология)</div>
+          <div class="ans-body" id="scienceText"></div>
+        </div>
+        <div class="flip-back-hint">Нажми ещё раз, чтобы вернуться к вопросу</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="final-screen" id="finalScreen">
+    <div class="final-emoji">🏆🌋</div>
+    <div class="final-title">Все 10 загадок открыты!</div>
+    <div class="final-desc">
+      Теперь вы знаете, как древние легенды ительменов и коряков переплетаются с современной вулканологией Камчатки.<br><br>
+      <b>Автор проекта:</b> Максим Рязанов, 6 класс<br>
+      МБОУ «Нагорненская СШ»
+    </div>
+    <button class="btn btn-restart" onclick="restartQuiz()">🔄 Пройти карточки заново</button>
+  </div>
+
+  <div class="controls" id="controlsWrap">
+    <button class="btn btn-prev" id="prevBtn" onclick="prevCard()" disabled>← Назад</button>
+    <button class="btn btn-next" id="nextBtn" onclick="nextCard()">Дальше →</button>
+  </div>
+
+  <footer>Проект «Камчатские вулканы в мифах и реальности»</footer>
+
+<script>
+  const cardsData = [
+    {
+      icon: "💨",
+      q: "Почему над вершиной вулкана поднимается дым и пахнет серой?",
+      myth: "Гамулы наловили в океане китов и топят печь китовыми костями, чтобы сварить ужин.",
+      science: "Фоновая дегазация (фумаролы): из трещин выходит водяной пар и сероводород, запах которого напоминает варёный жир."
+    },
+    {
+      icon: "📳",
+      q: "Отчего перед извержением начинает дрожать земля вокруг горы?",
+      myth: "Наевшись китового мяса, гамулы пустились в весёлый пляс в своём подземном доме.",
+      science: "Вулканический тремор: вибрация земной коры от движения жидкой магмы и газов по подземным каналам."
+    },
+    {
+      icon: "♨️",
+      q: "Как образовалась огромная чаша с кипящими озёрами в Узоне?",
+      myth: "Добрый великан Узон затосковал в одиночестве, земля под ним провалилась, а слёзы стали озёрами.",
+      science: "Кальдера: гигантская котловина (9×12 км) возникла после мощного взрыва и обрушения вершины древнего вулкана."
+    },
+    {
+      icon: "☄️",
+      q: "Почему из кратера во время извержения вылетают раскалённые камни и пепел?",
+      myth: "Пир окончен — вулканные духи рассердились и кидают из своего очага горящие угли.",
+      science: "Магматическое извержение: под давлением газов магма взрывается, выбрасывая пепел и вулканические бомбы."
+    },
+    {
+      icon: "🏔️",
+      q: "Откуда вдоль восточного берега Камчатки выстроилась целая цепь вулканов?",
+      myth: "Старая шаманка превратила спорящих из-за красавицы воинов в горы, но их сердца продолжают пылать.",
+      science: "Тектоника плит: Тихоокеанская плита погружается под континент, плавится и прорывает кору цепью вулканов."
+    },
+    {
+      icon: "⛔",
+      q: "Почему коренные народы строго запрещали подниматься на вершины гор?",
+      myth: "Нельзя тревожить покой гамулов, иначе великаны разгневаются и погубят смельчака.",
+      science: "Техника безопасности: строгие табу спасали древних жителей от отравления ядовитыми газами и камнепадов."
+    },
+    {
+      icon: "🔥",
+      q: "Почему над Ключевской Сопкой почти всегда видно огненное свечение и дым?",
+      myth: "Внутри каменной юрты заперся богатырь Томгиргин и разжёг там вечный костёр.",
+      science: "Высокая активность: это самый высокий действующий вулкан Евразии (около 4800 м) с частыми выбросами лавы."
+    },
+    {
+      icon: "☁️",
+      q: "Что за странные белые облачка бьют прямо из-под земли на склонах вулканов?",
+      myth: "Это пар от похлёбки, которую варят подземные жители в своих скрытых очагах.",
+      science: "Фумаролы: боковые трещины в склоне вулкана, через которые на поверхность выходят горячие вулканические газы."
+    },
+    {
+      icon: "🪨",
+      q: "Какой камень с вулкана не тонет в воде и почему он такой лёгкий?",
+      myth: "Это застывшая пена, сбежавшая из котла, в котором гамулы варили океанских китов.",
+      science: "Вулканическая пемза: лёгкое вспененное вулканическое стекло, внутри которого застыли тысячи пузырьков газа."
+    },
+    {
+      icon: "📜",
+      q: "Кто и когда впервые записал древние легенды ительменов о гамулах?",
+      myth: "Считалось, что тайны духа горы передаются только устно от старого шамана к молодому.",
+      science: "В XVIII веке их впервые записали учёные С. П. Крашенинников и Г. В. Стеллер в своих трудах о земле Камчатки."
+    }
+  ];
+
+  let currentIndex = 0;
+
+  const flashcard = document.getElementById("flashcard");
+  const qNum = document.getElementById("qNum");
+  const qIcon = document.getElementById("qIcon");
+  const qText = document.getElementById("qText");
+  const mythText = document.getElementById("mythText");
+  const scienceText = document.getElementById("scienceText");
+  const counterText = document.getElementById("counterText");
+  const percentText = document.getElementById("percentText");
+  const progressFill = document.getElementById("progressFill");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+
+  const cardScene = document.getElementById("cardScene");
+  const controlsWrap = document.getElementById("controlsWrap");
+  const progressWrap = document.getElementById("progressWrap");
+  const finalScreen = document.getElementById("finalScreen");
+
+  flashcard.addEventListener("click", () => {
+    flashcard.classList.toggle("is-flipped");
+  });
+
+  function renderCard() {
+    flashcard.classList.remove("is-flipped");
+    const item = cardsData[currentIndex];
+    qNum.textContent = `ВОПРОС № ${currentIndex + 1}`;
+    qIcon.textContent = item.icon;
+    qText.textContent = item.q;
+    mythText.textContent = item.myth;
+    scienceText.textContent = item.science;
+
+    const total = cardsData.length;
+    const pct = Math.round(((currentIndex + 1) / total) * 100);
+    counterText.textContent = `Вопрос ${currentIndex + 1} из ${total}`;
+    percentText.textContent = `${pct}%`;
+    progressFill.style.width = `${pct}%`;
+
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.textContent = currentIndex === total - 1 ? "Завершить 🎉" : "Дальше →";
+  }
+
+  function nextCard() {
+    if (currentIndex < cardsData.length - 1) {
+      currentIndex++;
+      renderCard();
+    } else {
+      cardScene.style.display = "none";
+      controlsWrap.style.display = "none";
+      progressWrap.style.display = "none";
+      finalScreen.style.display = "block";
+    }
+  }
+
+  function prevCard() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderCard();
+    }
+  }
+
+  function restartQuiz() {
+    currentIndex = 0;
+    finalScreen.style.display = "none";
+    cardScene.style.display = "block";
+    controlsWrap.style.display = "grid";
+    progressWrap.style.display = "block";
+    renderCard();
+  }
+
+  renderCard();
+</script>
+</body>
+</html>
